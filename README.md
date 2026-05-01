@@ -1,144 +1,134 @@
-# 💰 SpendWise Pro - Personal Expense Tracker
+# SpendWise Pro — Personal Expense Tracker
 
 **Author:** Nilesh Chaudhari  
-**Technology:** PHP, MySQL, HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js  
-**Server:** XAMPP (Apache + MySQL)
+**Stack:** PHP, MySQL, HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js  
+**Runtime:** XAMPP (Apache + MySQL), Composer (PHPMailer)
+
+SpendWise Pro is a web app for tracking personal expenses: register, log in, add and delete expenses, filter by category, view totals, and explore trends with Chart.js (bar + doughnut). It includes optional **email-based password reset** (PHPMailer + `.env`) and a **reminders** area for bills due dates.
 
 ---
 
-## 📋 Project Overview
+## Features
 
-SpendWise Pro is a **web-based personal expense tracking application** that helps users manage their daily spending. Users can register, login, add/delete expenses, view category-wise breakdowns, and analyze spending trends through interactive charts.
-
----
-
-## 🗂️ File Structure (6 files only)
-
-| File | Purpose |
-|------|---------|
-| `db.php` | Database connection + session start |
-| `index.php` | Entry point → redirects to login |
-| `register.php` | New user registration (password hashing) |
-| `login.php` | User authentication (password verify) |
-| `dashboard.php` | Main page - CRUD operations + charts |
-| `logout.php` | Destroy session + redirect |
-| `style.css` | Complete styling (glassmorphism theme) |
-| `database_setup.sql` | SQL to create database + tables |
+- User registration with `password_hash()`; login with `password_verify()` and PHP sessions
+- Dashboard with overview cards, category filter, add/delete expenses (AJAX / `fetch` where implemented)
+- Bar chart (e.g. monthly trend) and doughnut chart (category breakdown) using Chart.js
+- Responsive UI (Bootstrap + custom glassmorphism styling in `style.css`)
+- Logout and session checks on protected pages
+- **Forgot / reset password** flow (token fields on `users` table; email via SMTP when configured)
+- **Reminders** (`reminders.php`): bills / due dates with pending / paid / overdue style workflow
 
 ---
 
-## 🛠️ How to Run
+## Requirements
 
-1. Start **XAMPP** (Apache + MySQL)
-2. Open **phpMyAdmin** → `http://localhost/phpmyadmin`
-3. Click **SQL tab** → Paste contents of `database_setup.sql` → Click **Go**
-4. Open browser → `http://localhost/spendwise_pro/`
-5. **Test Login:** `test@email.com` / `test123`
+- Windows (or any OS) with **XAMPP** or equivalent: **Apache**, **PHP**, **MySQL**
+- **Composer** ([getcomposer.org](https://getcomposer.org/)) for dependencies
+- Modern browser
 
 ---
 
-## 📧 SMTP Setup (Forgot Password Emails)
+## Quick start
 
-1. Run `composer install` in `spendwise_pro` (PHPMailer dependency)
-2. Copy `.env.example` to `.env`
-3. Fill SMTP values in `.env`:
+1. Clone or copy the project into your web root, e.g. `C:\xampp\htdocs\spendwise_pro`.
+2. Start **Apache** and **MySQL** from the XAMPP Control Panel.
+3. Open **phpMyAdmin**: [http://localhost/phpmyadmin](http://localhost/phpmyadmin).
+4. Open the **SQL** tab, paste the full contents of **`database_setup.sql`**, then click **Go**.  
+   This creates the database **`spendwise_simple`**, tables **`users`**, **`expenses`**, **`reminders`**, and sample data.
+5. Edit **`db.php`** if your MySQL user, password, or database name differs from the defaults (`root` / `root` / `spendwise_simple`).
+6. Install PHP dependencies from the project folder:
+
+   ```bash
+   composer install
+   ```
+
+7. In the browser open: [http://localhost/spendwise_pro/](http://localhost/spendwise_pro/) (adjust the path if your folder name differs).
+
+### Test account (from sample SQL)
+
+| Field    | Value            |
+|----------|------------------|
+| Email    | `test@email.com` |
+| Password | `test123`        |
+
+---
+
+## Configuration
+
+### Database (`db.php`)
+
+- Uses **MySQLi** (`new mysqli(...)`) and starts the session when needed.
+- Ensure **`$dbname`** matches the database created by `database_setup.sql` (`spendwise_simple` by default).
+
+### Email / forgot password (`.env`)
+
+1. Copy **`.env.example`** to **`.env`** in the project root.
+2. Set variables (see `.env.example`):
+
+   - `APP_ENV` — use `production` for real SMTP; `local` can help with local testing behavior described in app code.
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_ENCRYPTION`
-   - `SMTP_USERNAME`, `SMTP_PASSWORD`
+   - `SMTP_USERNAME`, `SMTP_PASSWORD` (for Gmail, use an [App Password](https://support.google.com/accounts/answer/185833), not your normal Gmail password)
    - `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`
-4. For Gmail, use an **App Password** (not your normal account password)
-5. Keep `APP_ENV=production` for real email behavior
 
-If `APP_ENV=local`, forgot-password can show a local test reset link when SMTP is missing.
+3. `mail_config.php` loads these values for PHPMailer.
 
 ---
 
-## 🔑 Key Concepts to Explain in Viva
+## Project structure
 
-### 1. Database Connection (`db.php`)
-- **MySQLi** (MySQL Improved) extension used to connect PHP with MySQL
-- `new mysqli()` creates the connection
-- `session_start()` initializes PHP sessions for login tracking
-
-### 2. Password Security (`register.php` + `login.php`)
-- **`password_hash()`** - converts plain text to a secure hash (one-way encryption)
-- **`password_verify()`** - compares entered password with stored hash
-- Passwords are NEVER stored in plain text
-
-### 3. Session Management
-- `$_SESSION` is a superglobal array that persists data across pages
-- On login: `$_SESSION['user'] = $user['id']` stores the user ID
-- On logout: `session_destroy()` clears all session data
-- Every page checks `if(!isset($_SESSION['user']))` for authentication
-
-### 4. CRUD Operations (`dashboard.php`)
-- **Create:** INSERT query adds new expenses
-- **Read:** SELECT queries fetch expenses, totals, and chart data
-- **Delete:** DELETE query removes expenses
-- (Update is not implemented to keep it simple)
-
-### 5. AJAX (Fetch API)
-- Expenses are added/deleted WITHOUT page reload
-- JavaScript `fetch()` sends data to PHP in background
-- PHP returns JSON response → JS handles success/failure
-
-### 6. SQL Aggregate Functions
-- `SUM(amount)` → calculates total expenses
-- `COUNT(*)` → counts total transactions
-- `GROUP BY category` → groups expenses by category for pie chart
-
-### 7. Chart.js (Data Visualization)
-- Bar Chart → Monthly spending trend (last 6 months)
-- Doughnut Chart → Category-wise expense breakdown
-- Data is passed from PHP to JavaScript using `json_encode()`
-
-### 8. CSS Glassmorphism
-- Semi-transparent backgrounds: `rgba(20, 30, 48, 0.6)`
-- `backdrop-filter: blur(20px)` creates frosted glass effect
-- CSS Variables (`:root { --accent-cyan: #00f2fe }`) for consistent theming
-
-### 9. Responsive Design
-- Bootstrap grid: `col-md-3 col-6` → 4 columns on desktop, 2 on mobile
-- `@media (max-width: 768px)` → changes layout for smaller screens
-- Sidebar slides in/out on mobile with CSS transform
-
-### 10. Security
-- `real_escape_string()` prevents SQL injection
-- `htmlspecialchars()` prevents XSS (Cross-Site Scripting)
-- Prepared statements (`$conn->prepare()`) for parameterized queries
+| Path | Role |
+|------|------|
+| `index.php` | Entry / routing to login |
+| `db.php` | DB connection, session start, app constants |
+| `register.php` | Sign up |
+| `login.php` | Sign in |
+| `logout.php` | End session |
+| `dashboard.php` | Main expense UI, charts, AJAX add/delete |
+| `reminders.php` | Bill reminders CRUD-style actions |
+| `forgot_password.php` | Request / verify reset (email or local flow per env) |
+| `reset_password.php` | Set new password from token |
+| `mail_config.php` | SMTP settings from `.env` |
+| `style.css` | Global styles |
+| `database_setup.sql` | Schema + seed data |
+| `composer.json` / `composer.lock` | Dependency: **phpmailer/phpmailer** |
+| `vendor/` | Composer-installed libraries (run `composer install` if missing) |
+| `.env.example` | Template for secrets (copy to `.env`; `.env` is not committed if ignored) |
 
 ---
 
-## 📊 Database Schema
+## Database overview
 
-```
-Database: spendwise_simple
+**Database name:** `spendwise_simple` (default)
 
-┌─────────────┐         ┌─────────────────┐
-│   users      │         │   expenses       │
-├─────────────┤         ├─────────────────┤
-│ id (PK)      │◄────────│ user_id (FK)     │
-│ full_name    │         │ id (PK)          │
-│ email        │         │ description      │
-│ password     │         │ amount           │
-│ created_at   │         │ category         │
-└─────────────┘         │ expense_date     │
-                         │ created_at       │
-                         └─────────────────┘
+- **`users`** — `id`, `full_name`, `email`, `password` (hash), `reset_token`, `reset_token_expiry`, `created_at`
+- **`expenses`** — `id`, `user_id` (FK → `users.id`, `ON DELETE CASCADE`), `description`, `amount`, `category`, `expense_date`, `created_at`
+- **`reminders`** — `id`, `user_id` (FK), `title`, `due_date`, `amount`, `status` (`pending` / `paid` / `overdue`), `created_at`
 
-Relationship: One user → Many expenses (1:N)
-Foreign Key: expenses.user_id → users.id (ON DELETE CASCADE)
+Relationship: one user, many expenses and many reminders.
+
+---
+
+## Security notes (viva / production)
+
+- Passwords stored as bcrypt hashes; verify with `password_verify()`.
+- Output escaped with `htmlspecialchars()` where user data is shown.
+- Queries use **`$conn->prepare()`** with bound parameters in several flows; some legacy paths also use **`real_escape_string()`** — prefer prepared statements for new code.
+- **Do not** commit real `.env` or production DB passwords. For a **public** GitHub repo, avoid committing real credentials in `db.php`; use local-only values or environment-based config for production.
+
+---
+
+## GitHub
+
+After changes:
+
+```bash
+git add .
+git commit -m "Your message"
+git push
 ```
 
 ---
 
-## 🎨 Features Summary
+## License
 
-- ✅ User Registration with password hashing
-- ✅ User Login with session-based authentication
-- ✅ Add/Delete expenses (AJAX - no page reload)
-- ✅ Overview cards (total, monthly, today's expenses)
-- ✅ Interactive Charts (Bar + Doughnut)
-- ✅ Category-wise filtering
-- ✅ Responsive design (works on mobile)
-- ✅ Modern glassmorphism UI theme
-- ✅ Logout functionality
+No license file is included by default. Add a `LICENSE` file if you want to specify terms for others using your code.
