@@ -1,0 +1,399 @@
+/* ============================================================
+   FILE: style.css
+   PURPOSE: Complete stylesheet for SpendWise Pro (Simple)
+   
+   ORGANIZATION:
+   1. Google Font Import
+   2. CSS Variables (Color Palette)
+   3. Global Styles (body, scrollbar)
+   4. Layout (sidebar, main content)
+   5. Cards & Widgets
+   6. Forms & Inputs (glass effect)
+   7. Buttons
+   8. Tables
+   9. Badges
+   10. Utilities & Typography
+   11. Animations
+   12. Modal Styles
+   13. Auth Page Styles (login/register)
+   14. Filter Buttons
+   15. Responsive Design (mobile)
+   ============================================================ */
+
+/* --- 1. GOOGLE FONT IMPORT ---
+   'Outfit' is a modern, clean font perfect for dashboards
+   Weights: 300(light), 400(regular), 500(medium), 600(semibold), 700(bold)
+*/
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* --- 2. CSS VARIABLES (Custom Properties) ---
+   Variables let us define colors ONCE and reuse everywhere.
+   To use: color: var(--accent-cyan);
+   To change the entire theme, just update these values!
+*/
+:root {
+    --bg-main: #050b14;                          /* Darkest background */
+    --bg-secondary: #0a1324;                     /* Sidebar/card background */
+    --card-glass: rgba(20, 30, 48, 0.6);         /* Semi-transparent card bg */
+    --border-glass: rgba(255, 255, 255, 0.08);   /* Subtle border color */
+    --text-primary: #f8fafc;                     /* Main text (white-ish) */
+    --text-secondary: #94a3b8;                   /* Muted text (grey) */
+    --accent-cyan: #00f2fe;                      /* Primary accent (cyan) */
+    --accent-blue: #4facfe;                      /* Secondary accent (blue) */
+    --amount-neutral: #fbbf24;                   /* Yellow for amounts */
+    --danger: #ef4444;                           /* Red for errors/delete */
+}
+
+/* --- 3. GLOBAL STYLES --- */
+body {
+    font-family: 'Outfit', sans-serif;        /* Use our imported font */
+    background-color: var(--bg-main);
+    /* Radial gradient: creates a subtle light glow at top-right */
+    background-image: radial-gradient(circle at top right, #112240, var(--bg-main) 60%);
+    color: var(--text-primary);
+    min-height: 100vh;                        /* Full viewport height */
+    margin: 0;
+    display: flex;                            /* Sidebar + content side by side */
+    overflow-x: hidden;                       /* Prevent horizontal scroll */
+}
+
+/* Custom Scrollbar (Chrome/Edge) - for premium look */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-main); }
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
+
+/* --- 4. LAYOUT --- */
+
+/* Sidebar: Fixed left panel for navigation */
+.sidebar {
+    width: 260px;
+    background: var(--bg-secondary);
+    min-height: 100vh;
+    padding: 25px 20px;
+    border-right: 1px solid var(--border-glass);
+    box-shadow: 5px 0 25px rgba(0,0,0,0.2);
+    z-index: 10;
+    flex-shrink: 0;                          /* Don't shrink when space is tight */
+    transition: transform 0.3s ease;         /* Smooth slide animation for mobile */
+}
+
+/* Sidebar Links */
+.sidebar a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: block;
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;               /* Smooth hover effect */
+}
+.sidebar a i { width: 25px; }                /* Fixed icon width for alignment */
+
+/* Sidebar Link: Hover and Active state */
+.sidebar a:hover,
+.sidebar a.active {
+    background: rgba(0, 242, 254, 0.1);
+    color: var(--accent-cyan);
+    transform: translateX(5px);              /* Slide right on hover */
+}
+
+/* Main Content: Takes remaining space next to sidebar */
+.main-content {
+    flex: 1;
+    padding: 40px;
+    height: 100vh;
+    overflow-y: auto;                        /* Scrollable content area */
+}
+
+/* Mobile Menu Button: Hidden by default, shown on small screens */
+.mobile-menu-btn {
+    display: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 100;
+    background: var(--accent-cyan);
+    color: #000;
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,242,254,0.3);
+}
+
+/* --- 5. CARDS & WIDGETS ---
+   'Glassmorphism' effect: semi-transparent background + blur
+   This creates a frosted glass look that's trendy in modern UI
+*/
+.widget-card,
+.glass-card {
+    background: var(--card-glass);
+    backdrop-filter: blur(20px);              /* Frosted glass blur */
+    -webkit-backdrop-filter: blur(20px);      /* Safari support */
+    border: 1px solid var(--border-glass);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Card hover effect: slight lift */
+.widget-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px rgba(0, 242, 254, 0.05);
+}
+
+/* Icon box inside cards (colored circle with icon) */
+.icon-box {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+/* --- 6. FORMS & INPUTS ---
+   'Glass Input' matches the glassmorphism theme
+*/
+.glass-input {
+    background: rgba(0, 0, 0, 0.3) !important;
+    border: 1px solid var(--border-glass) !important;
+    color: var(--text-primary) !important;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 15px;
+}
+
+/* Input Focus State: cyan glow when typing */
+.glass-input:focus {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border-color: var(--accent-cyan) !important;
+    box-shadow: 0 0 15px rgba(0, 242, 254, 0.2) !important;
+}
+
+.glass-input::placeholder {
+    color: var(--text-secondary) !important;
+}
+
+/* Dropdown option styling */
+select.glass-input option {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+/* Password toggle eye icon positioning */
+.toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 42px;
+    cursor: pointer;
+    color: #94a3b8;
+    transition: color 0.3s;
+}
+.toggle-password:hover { color: var(--accent-cyan); }
+
+/* --- 7. BUTTONS --- */
+
+/* Neon gradient button (primary action) */
+.btn-neon {
+    background: linear-gradient(45deg, var(--accent-cyan), var(--accent-blue));
+    border: none;
+    color: #000;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 12px;
+    padding: 14px 24px;
+    transition: all 0.3s ease;
+}
+
+.btn-neon:hover {
+    color: #fff;
+    box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);  /* Glow effect */
+    transform: scale(1.02);                          /* Slight zoom */
+}
+
+/* --- 8. TABLE STYLES --- */
+.table {
+    --bs-table-bg: transparent;  /* Remove Bootstrap's default white bg */
+    color: var(--text-primary);
+    margin-bottom: 0;
+}
+
+/* Table Header */
+.table thead th {
+    border-bottom: 2px solid var(--border-glass) !important;
+    color: var(--accent-cyan);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding-bottom: 15px;
+}
+
+/* Table Rows */
+.table td {
+    border-bottom: 1px solid var(--border-glass) !important;
+    vertical-align: middle;
+    padding: 16px 10px;
+    color: var(--text-primary);
+}
+
+/* Row hover effect */
+.table-hover tbody tr {
+    transition: background 0.2s ease;
+}
+.table-hover tbody tr:hover td {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: #fff !important;
+}
+
+/* Text inside table cells */
+.table td.text-muted { color: var(--text-secondary) !important; }
+.table td.fw-bold { font-weight: 500 !important; font-size: 15px; }
+.table td.text-warning {
+    color: var(--amount-neutral) !important;
+    font-weight: 700 !important;
+    font-size: 16px;
+}
+
+/* --- 9. BADGES (Category tags) --- */
+.badge {
+    background: rgba(0, 242, 254, 0.1) !important;
+    color: var(--accent-cyan) !important;
+    border: 1px solid rgba(0, 242, 254, 0.2);
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+/* --- 10. UTILITIES & TYPOGRAPHY --- */
+
+/* Gradient text effect */
+.text-gradient {
+    background: -webkit-linear-gradient(45deg, var(--accent-cyan), var(--accent-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.text-muted { color: var(--text-secondary) !important; }
+
+/* Gradient icon for login page */
+.text-gradient-icon {
+    color: var(--accent-cyan);
+}
+
+/* --- 11. ANIMATIONS --- */
+
+/* Slide up animation (used for cards and auth pages) */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.widget-card {
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-slide-up {
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- 12. MODAL STYLES (Popup windows) --- */
+.glass-modal {
+    background: var(--bg-secondary) !important;
+    border: 1px solid var(--border-glass);
+    border-radius: 20px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    color: var(--text-primary);
+}
+.glass-modal .modal-header {
+    border-bottom: 1px solid var(--border-glass);
+    padding: 20px 25px;
+}
+.glass-modal .modal-body {
+    padding: 25px;
+}
+
+/* --- 13. AUTH PAGE STYLES (Login & Register) --- */
+/* Centers the form card on the screen */
+.auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Auth card width */
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+}
+
+/* --- 14. FILTER BUTTONS (Category toggles) --- */
+.filter-btn {
+    border-radius: 20px !important;
+    font-size: 13px;
+    padding: 6px 16px;
+    transition: all 0.3s ease;
+}
+.filter-btn.active {
+    background: rgba(0,242,254,0.15) !important;
+    color: var(--accent-cyan) !important;
+    border-color: rgba(0,242,254,0.3) !important;
+}
+
+/* --- 15. RESPONSIVE DESIGN ---
+   Media queries change layout based on screen size.
+   max-width: 768px targets tablets and phones
+*/
+@media (max-width: 768px) {
+    /* Hide sidebar off-screen by default on mobile */
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);  /* Slide completely off-screen */
+        z-index: 999;
+    }
+    /* When toggled open, slide back in */
+    .sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+    /* Show the hamburger menu button */
+    .mobile-menu-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    /* Reduce padding on main content */
+    .main-content {
+        padding: 20px;
+        padding-top: 70px;  /* Space for the menu button */
+    }
+    /* Smaller headings on mobile */
+    h2 { font-size: 1.3rem; }
+    h3 { font-size: 1.1rem; }
+    .widget-card, .glass-card { padding: 18px; border-radius: 16px; }
+    .btn { font-size: 13px; padding: 8px 12px; }
+}
+
+@media (max-width: 576px) {
+    .main-content { padding: 15px; padding-top: 65px; }
+    .widget-card, .glass-card { padding: 15px; border-radius: 14px; }
+    .table { font-size: 13px; }
+}
