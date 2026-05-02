@@ -57,7 +57,7 @@ function envValue($key, $default = null)
 
 function getSmtpConfig()
 {
-    loadEnvFile(__DIR__ . DIRECTORY_SEPARATOR . '.env');
+    loadEnvFile(dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env');
 
     return [
         'host' => envValue('SMTP_HOST', ''),

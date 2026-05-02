@@ -1,134 +1,277 @@
 # SpendWise Pro — Personal Expense Tracker
 
-**Author:** Nilesh Chaudhari  
-**Stack:** PHP, MySQL, HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js  
-**Runtime:** XAMPP (Apache + MySQL), Composer (PHPMailer)
+> A full-stack PHP web application for managing personal finances with secure authentication, interactive charts, and bill reminders.
 
-SpendWise Pro is a web app for tracking personal expenses: register, log in, add and delete expenses, filter by category, view totals, and explore trends with Chart.js (bar + doughnut). It includes optional **email-based password reset** (PHPMailer + `.env`) and a **reminders** area for bills due dates.
+**Author:** Nilesh Chaudhari &nbsp;|&nbsp; **Stack:** PHP · MySQL · Bootstrap 5 · Chart.js &nbsp;|&nbsp; **Runtime:** XAMPP + Composer
 
 ---
 
-## Features
+## Table of Contents
 
-- User registration with `password_hash()`; login with `password_verify()` and PHP sessions
-- Dashboard with overview cards, category filter, add/delete expenses (AJAX / `fetch` where implemented)
-- Bar chart (e.g. monthly trend) and doughnut chart (category breakdown) using Chart.js
-- Responsive UI (Bootstrap + custom glassmorphism styling in `style.css`)
-- Logout and session checks on protected pages
-- **Forgot / reset password** flow (token fields on `users` table; email via SMTP when configured)
-- **Reminders** (`reminders.php`): bills / due dates with pending / paid / overdue style workflow
-
----
-
-## Requirements
-
-- Windows (or any OS) with **XAMPP** or equivalent: **Apache**, **PHP**, **MySQL**
-- **Composer** ([getcomposer.org](https://getcomposer.org/)) for dependencies
-- Modern browser
+1. [Overview](#1-overview)
+2. [Features](#2-features)
+3. [Requirements](#3-requirements)
+4. [Installation & Quick Start](#4-installation--quick-start)
+5. [Configuration](#5-configuration)
+6. [Project Structure](#6-project-structure)
+7. [Database Schema](#7-database-schema)
+8. [Security Notes](#8-security-notes)
+9. [Version Control](#9-version-control)
+10. [License](#10-license)
 
 ---
 
-## Quick start
+## 1. Overview
 
-1. Clone or copy the project into your web root, e.g. `C:\xampp\htdocs\spendwise_pro`.
-2. Start **Apache** and **MySQL** from the XAMPP Control Panel.
-3. Open **phpMyAdmin**: [http://localhost/phpmyadmin](http://localhost/phpmyadmin).
-4. Open the **SQL** tab, paste the full contents of **`database_setup.sql`**, then click **Go**.  
-   This creates the database **`spendwise_simple`**, tables **`users`**, **`expenses`**, **`reminders`**, and sample data.
-5. Edit **`db.php`** if your MySQL user, password, or database name differs from the defaults (`root` / `root` / `spendwise_simple`).
-6. Install PHP dependencies from the project folder:
+SpendWise Pro lets users register, log in, record and categorise expenses, visualise spending trends, and manage upcoming bill reminders — all through a responsive, glassmorphism-styled interface.
 
-   ```bash
-   composer install
-   ```
+### Technology Stack
 
-7. In the browser open: [http://localhost/spendwise_pro/](http://localhost/spendwise_pro/) (adjust the path if your folder name differs).
-
-### Test account (from sample SQL)
-
-| Field    | Value            |
-|----------|------------------|
-| Email    | `test@email.com` |
-| Password | `test123`        |
+| Layer | Technology | Purpose |
+|---|---|---|
+| Backend | PHP (sessions, MySQLi) | Server-side logic & authentication |
+| Database | MySQL via XAMPP | Persistent data storage |
+| Frontend | HTML5, CSS3, JavaScript | UI structure & interactivity |
+| UI Framework | Bootstrap 5 | Responsive layout |
+| Charts | Chart.js | Bar & doughnut visualisations |
+| Email | PHPMailer + SMTP | Password-reset flow |
 
 ---
 
-## Configuration
+## 2. Features
 
-### Database (`db.php`)
+### Authentication
 
-- Uses **MySQLi** (`new mysqli(...)`) and starts the session when needed.
-- Ensure **`$dbname`** matches the database created by `database_setup.sql` (`spendwise_simple` by default).
+- Secure registration using `password_hash()` (bcrypt); verification via `password_verify()`
+- PHP session management with session checks enforced on all protected routes
+- Full forgot-password / reset-password flow using signed tokens and optional SMTP email delivery
 
-### Email / forgot password (`.env`)
+### Expense Management
 
-1. Copy **`.env.example`** to **`.env`** in the project root.
-2. Set variables (see `.env.example`):
+- Add, view, and delete expenses with description, amount, category, and date
+- Category-based filtering on the dashboard
+- AJAX / Fetch API calls for seamless add and delete operations without full page reload
 
-   - `APP_ENV` — use `production` for real SMTP; `local` can help with local testing behavior described in app code.
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_ENCRYPTION`
-   - `SMTP_USERNAME`, `SMTP_PASSWORD` (for Gmail, use an [App Password](https://support.google.com/accounts/answer/185833), not your normal Gmail password)
-   - `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`
+### Data Visualisation
 
-3. `mail_config.php` loads these values for PHPMailer.
+- **Bar chart** — monthly spending trend over time
+- **Doughnut chart** — category breakdown of expenses
+- Dashboard overview cards displaying key totals at a glance
 
----
+### Bill Reminders
 
-## Project structure
+- CRUD-style reminders with title, due date, and amount
+- Status workflow: `pending` → `paid` / `overdue`
+- Visual indicators to highlight overdue obligations
 
-| Path | Role |
-|------|------|
-| `index.php` | Entry / routing to login |
-| `db.php` | DB connection, session start, app constants |
-| `register.php` | Sign up |
-| `login.php` | Sign in |
-| `logout.php` | End session |
-| `dashboard.php` | Main expense UI, charts, AJAX add/delete |
-| `reminders.php` | Bill reminders CRUD-style actions |
-| `forgot_password.php` | Request / verify reset (email or local flow per env) |
-| `reset_password.php` | Set new password from token |
-| `mail_config.php` | SMTP settings from `.env` |
-| `style.css` | Global styles |
-| `database_setup.sql` | Schema + seed data |
-| `composer.json` / `composer.lock` | Dependency: **phpmailer/phpmailer** |
-| `vendor/` | Composer-installed libraries (run `composer install` if missing) |
-| `.env.example` | Template for secrets (copy to `.env`; `.env` is not committed if ignored) |
+### UI & Responsiveness
+
+- Glassmorphism aesthetic implemented in `style.css`
+- Fully responsive layout via Bootstrap 5 grid system
 
 ---
 
-## Database overview
+## 3. Requirements
 
-**Database name:** `spendwise_simple` (default)
-
-- **`users`** — `id`, `full_name`, `email`, `password` (hash), `reset_token`, `reset_token_expiry`, `created_at`
-- **`expenses`** — `id`, `user_id` (FK → `users.id`, `ON DELETE CASCADE`), `description`, `amount`, `category`, `expense_date`, `created_at`
-- **`reminders`** — `id`, `user_id` (FK), `title`, `due_date`, `amount`, `status` (`pending` / `paid` / `overdue`), `created_at`
-
-Relationship: one user, many expenses and many reminders.
-
----
-
-## Security notes (viva / production)
-
-- Passwords stored as bcrypt hashes; verify with `password_verify()`.
-- Output escaped with `htmlspecialchars()` where user data is shown.
-- Queries use **`$conn->prepare()`** with bound parameters in several flows; some legacy paths also use **`real_escape_string()`** — prefer prepared statements for new code.
-- **Do not** commit real `.env` or production DB passwords. For a **public** GitHub repo, avoid committing real credentials in `db.php`; use local-only values or environment-based config for production.
+| Requirement | Details |
+|---|---|
+| XAMPP (or equivalent) | Apache, PHP 7.4+, MySQL — any OS |
+| Composer | Dependency manager — [getcomposer.org](https://getcomposer.org) |
+| Browser | Any modern browser (Chrome, Firefox, Edge, Safari) |
+| PHPMailer _(optional)_ | Installed automatically via `composer install` |
 
 ---
 
-## GitHub
+## 4. Installation & Quick Start
 
-After changes:
+### Step 1 — Clone / Copy the Project
+
+Copy or clone the project into your XAMPP web root:
+
+```
+C:\xampp\htdocs\spendwise_pro
+```
+
+### Step 2 — Start Apache & MySQL
+
+Open the XAMPP Control Panel and start both the **Apache** and **MySQL** services.
+
+### Step 3 — Import the Database
+
+1. Open phpMyAdmin: [http://localhost/phpmyadmin](http://localhost/phpmyadmin)
+2. Go to the **SQL** tab
+3. Paste the full contents of `database/database_setup.sql` and click **Go**
+
+This creates the database `spendwise_simple` along with the `users`, `expenses`, and `reminders` tables, and inserts sample data.
+
+### Step 4 — Configure Database Connection
+
+If your MySQL credentials differ from the defaults, edit `backend/db.php`:
+
+```php
+$host     = 'localhost';
+$username = 'root';           // your MySQL user
+$password = 'root';           // your MySQL password
+$dbname   = 'spendwise_simple';
+```
+
+### Step 5 — Install PHP Dependencies
+
+From the project root, run:
 
 ```bash
-git add .
-git commit -m "Your message"
-git push
+composer install
+```
+
+### Step 6 — Launch the Application
+
+```
+http://localhost/spendwise_pro/frontend/
+```
+
+Adjust the path if your folder name differs.
+
+### Test Account
+
+| Field | Value |
+|---|---|
+| Email | `test@email.com` |
+| Password | `test123` |
+
+---
+
+## 5. Configuration
+
+### Email / Password Reset (`.env`)
+
+To enable the email-based password reset flow:
+
+1. Copy `.env.example` to `.env` in the project root
+2. Populate the following variables:
+
+| Variable | Description |
+|---|---|
+| `APP_ENV` | `production` for real SMTP; `local` for dev/test behaviour |
+| `SMTP_HOST` | Your SMTP server hostname (e.g. `smtp.gmail.com`) |
+| `SMTP_PORT` | SMTP port — typically `587` for TLS |
+| `SMTP_ENCRYPTION` | `tls` or `ssl` |
+| `SMTP_USERNAME` | Your SMTP account email address |
+| `SMTP_PASSWORD` | App Password (Gmail) or SMTP account password |
+| `MAIL_FROM_EMAIL` | Sender address shown in outgoing emails |
+| `MAIL_FROM_NAME` | Sender display name |
+
+> **Gmail:** Generate an App Password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords). Do **not** use your standard Gmail password.
+
+> **Security:** Never commit `.env` or any file containing real credentials to a public repository.
+
+---
+
+## 6. Project Structure
+
+```
+spendwise_pro/
+├── frontend/
+│   ├── index.php               # Entry point — routing to login
+│   ├── register.php            # New user registration
+│   ├── login.php               # User sign-in
+│   ├── logout.php              # Session termination
+│   ├── dashboard.php           # Main expense UI, charts, AJAX add/delete
+│   ├── reminders.php           # Bill reminders — CRUD-style actions
+│   ├── forgot_password.php     # Request / verify password reset
+│   ├── reset_password.php      # Set new password from token
+│   └── style.css               # Global styles (glassmorphism)
+├── backend/
+│   ├── db.php                  # DB connection, session start, app constants
+│   └── mail_config.php         # SMTP settings loaded from .env
+├── database/
+│   └── database_setup.sql      # Schema + seed data
+├── vendor/                     # Composer-installed libraries
+├── composer.json
+├── composer.lock
+└── .env.example                # Template for secrets — copy to .env
 ```
 
 ---
 
-## License
+## 7. Database Schema
 
-No license file is included by default. Add a `LICENSE` file if you want to specify terms for others using your code.
+**Database name:** `spendwise_simple`
+
+### `users`
+
+| Column | Description |
+|---|---|
+| `id` | Primary key (auto-increment) |
+| `full_name` | User's display name |
+| `email` | Unique login identifier |
+| `password` | bcrypt hash — never stored in plaintext |
+| `reset_token` | One-time token for password reset |
+| `reset_token_expiry` | Expiry timestamp for reset token |
+| `created_at` | Account creation timestamp |
+
+### `expenses`
+
+| Column | Description |
+|---|---|
+| `id` | Primary key |
+| `user_id` | Foreign key → `users.id` (`ON DELETE CASCADE`) |
+| `description` | Short expense description |
+| `amount` | Expense amount (decimal) |
+| `category` | Category label (e.g. Food, Transport) |
+| `expense_date` | Date of the expense |
+| `created_at` | Record creation timestamp |
+
+### `reminders`
+
+| Column | Description |
+|---|---|
+| `id` | Primary key |
+| `user_id` | Foreign key → `users.id` |
+| `title` | Bill or reminder name |
+| `due_date` | Date the payment is due |
+| `amount` | Amount due |
+| `status` | `pending` / `paid` / `overdue` |
+| `created_at` | Record creation timestamp |
+
+**Relationships:** One user → many expenses, one user → many reminders.
+
+---
+
+## 8. Security Notes
+
+| Area | Implementation |
+|---|---|
+| Password storage | bcrypt via `password_hash()`; verified with `password_verify()` |
+| Output escaping | `htmlspecialchars()` applied to all user-supplied output |
+| SQL injection | Prepared statements with bound parameters preferred; `real_escape_string()` used in legacy paths |
+| Session security | Session checks on all protected pages; destroyed on logout |
+| Secrets management | `.env` excluded from version control; `.env.example` committed instead |
+| Token expiry | Reset tokens carry an expiry timestamp; expired tokens are rejected |
+
+> **Recommendation:** For any new code paths, always prefer `$conn->prepare()` with bound parameters over `real_escape_string()`.
+
+> **Production:** Serve over HTTPS and set the session cookie `secure` and `httponly` flags.
+
+---
+
+## 9. Version Control
+
+After making changes, push to your remote repository:
+
+```bash
+git add .
+git commit -m "Describe your changes here"
+git push
+```
+
+> Ensure `.env`, `vendor/`, and any files containing real credentials are listed in `.gitignore` before pushing to a public repository.
+
+---
+
+## 10. License
+
+No license file is included by default. To define terms for third-party use, add a `LICENSE` file to the project root. Common choices:
+
+- **MIT** — permissive, minimal restrictions
+- **GPL-3.0** — copyleft, derivatives must remain open source
+- **Proprietary** — all rights reserved
